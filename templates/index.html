@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ t.app_title }}</title>
+  <link href="{{ url_for('static', filename='bootstrap.min.css') }}" rel="stylesheet">
+</head>
+<body class="bg-light">
+<main class="container py-4" style="max-width: 720px;">
+  <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+    <h1 class="h3 mb-0 d-inline-flex align-items-center gap-2">
+      <svg viewBox="0 0 24 24" width="26" height="26" fill="none" class="flex-shrink-0" aria-hidden="true">
+        <rect x="2.5" y="2.5" width="19" height="19" rx="4" stroke="currentColor" stroke-width="2"/>
+        <circle cx="8.2" cy="9" r="2.2" fill="#d63384"/>
+        <circle cx="15.8" cy="9" r="2.2" fill="#0d6efd"/>
+        <circle cx="12" cy="15" r="2.2" fill="#198754"/>
+      </svg>
+      {{ t.app_title }}
+    </h1>
+    <div class="btn-group btn-group-sm flex-shrink-0" role="group" aria-label="{{ t.language }}">
+      {% for code in ['tr', 'en'] %}
+      <a class="btn btn-{{ 'primary' if lang == code else 'outline-secondary' }}"
+         href="{{ switch_urls[code] }}" lang="{{ code }}">{{ t.lang_tr if code == 'tr' else t.lang_en }}</a>
+      {% endfor %}
+    </div>
+  </div>
+  <p class="text-muted mb-4">{{ t.tagline }}</p>
+
+  {% if error %}
+  <div class="alert alert-danger" role="alert">{{ error }}</div>
+  {% endif %}
+
+  <form id="upload-form" class="card card-body shadow-sm" method="post" action="{{ url_for('upload', lang=lang) }}" enctype="multipart/form-data" data-no-file="{{ t.err_no_file }}">
+    <div class="mb-3">
+      <span class="form-label d-block">{{ t.photo_label }}</span>
+      <div class="d-grid gap-2 d-sm-flex">
+        <label class="btn btn-outline-primary flex-fill mb-0">
+          {{ t.take_photo }}
+          <input class="visually-hidden" type="file" id="camera_image" name="image"
+                 accept="image/*" capture="environment">
+        </label>
+        <label class="btn btn-outline-secondary flex-fill mb-0">
+          {{ t.choose_photo }}
+          <input class="visually-hidden" type="file" id="image" name="image" accept="image/*">
+        </label>
+      </div>
+      <div id="file-name" class="form-text" data-help="{{ t.photo_help }}" data-chosen="{{ t.chosen_file }}">{{ t.photo_help }}</div>
+    </div>
+    <div class="row g-3">
+      <div class="col-6">
+        <label for="grid_width" class="form-label">{{ t.grid_label }}</label>
+        <input class="form-control" type="number" id="grid_width" name="grid_width"
+               min="8" max="200" inputmode="numeric" value="{{ values.grid_width }}" required>
+      </div>
+      <div class="col-6">
+        <label for="colors" class="form-label">{{ t.colors_label }}</label>
+        <input class="form-control" type="number" id="colors" name="colors"
+               min="2" max="12" inputmode="numeric" placeholder="{{ t.auto }}" value="{{ values.colors }}">
+      </div>
+    </div>
+    <div class="form-text mt-2">{{ t.colors_help }}</div>
+    <button id="submit-btn" class="btn btn-primary w-100 mt-3 d-inline-flex align-items-center justify-content-center gap-2"
+            type="submit" data-submitting="{{ t.submitting }}">
+      <span id="submit-spinner" class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+      <svg id="upload-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+           stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 16V4"/>
+        <path d="m7 9 5-5 5 5"/>
+        <path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>
+      </svg>
+      <span id="submit-label">{{ t.submit }}</span>
+    </button>
+  </form>
+
+  <p class="small text-muted mt-3 mb-0">{{ t.local_note }}</p>
+</main>
+<script>
+  (function () {
+    const form = document.getElementById("upload-form");
+    const btn = document.getElementById("submit-btn");
+    const icon = document.getElementById("upload-icon");
+    const spinner = document.getElementById("submit-spinner");
+    const label = document.getElementById("submit-label");
+    const cameraInput = document.getElementById("camera_image");
+    const galleryInput = document.getElementById("image");
+    const fileName = document.getElementById("file-name");
+    const helpText = fileName.dataset.help;
+    const chosenText = fileName.dataset.chosen;
+    const initialLabel = label.textContent;
+    let busy = false;
+
+    function describe(input) {
+      if (input.files.length) {
+        fileName.textContent = chosenText + " " + input.files[0].name;
+        fileName.classList.remove("text-danger");
+      } else if (!cameraInput.files.length && !galleryInput.files.length) {
+        fileName.textContent = helpText;
+      }
+    }
+
+    function onPick(input, other) {
+      input.addEventListener("change", function () {
+        if (input.files.length) other.value = "";
+        describe(input);
+      });
+    }
+    onPick(cameraInput, galleryInput);
+    onPick(galleryInput, cameraInput);
+
+    form.addEventListener("submit", function (event) {
+      if (busy) {
+        event.preventDefault();
+        return;
+      }
+      if (!cameraInput.files.length && !galleryInput.files.length) {
+        event.preventDefault();
+        fileName.textContent = form.dataset.noFile;
+        fileName.classList.add("text-danger");
+        return;
+      }
+      busy = true;
+      btn.disabled = true;
+      icon.classList.add("d-none");
+      spinner.classList.remove("d-none");
+      label.textContent = btn.dataset.submitting;
+      form.setAttribute("aria-busy", "true");
+    });
+
+    window.addEventListener("pageshow", function () {
+      busy = false;
+      btn.disabled = false;
+      icon.classList.remove("d-none");
+      spinner.classList.add("d-none");
+      label.textContent = initialLabel;
+      form.removeAttribute("aria-busy");
+      if (!cameraInput.files.length && !galleryInput.files.length) {
+        fileName.textContent = helpText;
+        fileName.classList.remove("text-danger");
+      }
+    });
+  })();
+</script>
+</body>
+</html>

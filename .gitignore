@@ -1,0 +1,13 @@
+# Default CLI output folders
+*-reduced/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Environment / secrets
+.env
+
+# OS
+.DS_Store

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ views[lang].title }}</title>
+  <link href="{{ url_for('static', filename='bootstrap.min.css') }}" rel="stylesheet">
+</head>
+<body class="bg-light">
+{% for v in views.values() %}
+<main class="container py-4 result-view" data-lang="{{ v.lang }}" data-title="{{ v.title }}"
+      {% if v.lang != lang %}hidden{% endif %} style="max-width: 1080px;">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0 d-inline-flex align-items-center gap-2">
+      <svg viewBox="0 0 24 24" width="26" height="26" fill="none" class="flex-shrink-0" aria-hidden="true">
+        <rect x="2.5" y="2.5" width="19" height="19" rx="4" stroke="currentColor" stroke-width="2"/>
+        <circle cx="8.2" cy="9" r="2.2" fill="#d63384"/>
+        <circle cx="15.8" cy="9" r="2.2" fill="#0d6efd"/>
+        <circle cx="12" cy="15" r="2.2" fill="#198754"/>
+      </svg>
+      {{ v.t.result_title }}
+    </h1>
+    <div class="d-flex align-items-center gap-2">
+      <div class="btn-group btn-group-sm" role="group" aria-label="{{ v.t.language }}">
+        {% for code in ['tr', 'en'] %}
+        <button type="button" class="btn btn-{{ 'primary' if v.lang == code else 'outline-secondary' }}"
+                data-set-lang="{{ code }}" lang="{{ code }}">{{ v.t.lang_tr if code == 'tr' else v.t.lang_en }}</button>
+        {% endfor %}
+      </div>
+      <a class="btn btn-outline-secondary btn-sm" href="{{ v.new_url }}">{{ v.t.new_image }}</a>
+    </div>
+  </div>
+
+  {% if v.note %}
+  <div class="alert alert-warning" role="alert">{{ v.note }}</div>
+  {% endif %}
+
+  <div class="card shadow-sm mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <span>{{ v.t.palette }} ({{ v.palette|length }} {{ v.t.colors_word }})</span>
+      <a class="btn btn-sm btn-outline-secondary"
+         href="{{ v.images['palette.png'] }}" download="palette.png">{{ v.t.download_png }}</a>
+    </div>
+    <ul class="list-group list-group-flush">
+      {% for c in v.palette %}
+      <li class="list-group-item d-flex align-items-center gap-3 py-3">
+        <span class="rounded border flex-shrink-0" style="width:48px;height:48px;background:{{ c.hex }}"></span>
+        <span class="flex-grow-1">
+          <strong>{{ c.name }}</strong><br>
+          <span class="small text-muted">{{ c.detail }}</span>
+        </span>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-12 col-lg-6">
+      <div class="card shadow-sm h-100">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <span>{{ v.t.pattern }} ({{ v.grid_width }} × {{ v.grid_height }} {{ v.t.cells }})</span>
+          <a class="btn btn-sm btn-outline-secondary"
+             href="{{ v.images['pattern.png'] }}" download="pattern.png">{{ v.t.download }}</a>
+        </div>
+        <div class="card-body text-center">
+          <img src="{{ v.images['pattern.png'] }}" class="img-fluid border rounded"
+               alt="{{ v.t.alt_pattern }}" loading="lazy">
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-6">
+      <div class="card shadow-sm h-100">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <span>{{ v.t.reduced_photo }}</span>
+          <a class="btn btn-sm btn-outline-secondary"
+             href="{{ v.images['reduced.png'] }}" download="reduced.png">{{ v.t.download }}</a>
+        </div>
+        <div class="card-body text-center">
+          <img src="{{ v.images['reduced.png'] }}" class="img-fluid border rounded"
+               alt="{{ v.t.alt_reduced }}" loading="lazy">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-4">
+    <a class="btn btn-primary" href="{{ v.new_url }}">{{ v.t.another_photo }}</a>
+  </div>
+</main>
+{% endfor %}
+<script>
+  (function () {
+    function setLang(code) {
+      document.querySelectorAll(".result-view").forEach(function (view) {
+        view.hidden = view.dataset.lang !== code;
+      });
+      document.documentElement.lang = code;
+      var active = document.querySelector('.result-view[data-lang="' + code + '"]');
+      if (active) document.title = active.dataset.title;
+    }
+    document.querySelectorAll("[data-set-lang]").forEach(function (btn) {
+      btn.addEventListener("click", function () { setLang(btn.dataset.setLang); });
+    });
+  })();
+</script>
+</body>
+</html>
