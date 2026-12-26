@@ -20,13 +20,14 @@
       </svg>
       {{ v.t.result_title }}
     </h1>
-    <div class="d-flex align-items-center gap-2">
+    <div class="d-flex flex-wrap align-items-center gap-2">
       <div class="btn-group btn-group-sm" role="group" aria-label="{{ v.t.language }}">
         {% for code in ['tr', 'en'] %}
         <button type="button" class="btn btn-{{ 'primary' if v.lang == code else 'outline-secondary' }}"
                 data-set-lang="{{ code }}" lang="{{ code }}">{{ v.t.lang_tr if code == 'tr' else v.t.lang_en }}</button>
         {% endfor %}
       </div>
+      <button type="button" class="btn btn-primary btn-sm" data-download-bmp>{{ v.t.save_bmp }}</button>
       <a class="btn btn-outline-secondary btn-sm" href="{{ v.new_url }}">{{ v.t.new_image }}</a>
     </div>
   </div>
@@ -88,6 +89,7 @@
   </div>
 </main>
 {% endfor %}
+<a id="bmp-download" href="{{ bmp_uri }}" download="reduced.bmp" hidden></a>
 <script>
   (function () {
     function setLang(code) {
@@ -100,6 +102,11 @@
     }
     document.querySelectorAll("[data-set-lang]").forEach(function (btn) {
       btn.addEventListener("click", function () { setLang(btn.dataset.setLang); });
+    });
+    document.querySelectorAll("[data-download-bmp]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        document.getElementById("bmp-download").click();
+      });
     });
   })();
 </script>

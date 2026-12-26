@@ -16,7 +16,7 @@ uv run app.py
 - Turkish / English language switch on every page. Default language follows the browser (`Accept-Language`); `?lang=tr` and `?lang=en` override it.
 - Add a photo from the gallery/files or take one directly on a phone (`capture="environment"`).
 - Submit button shows a spinner while processing.
-- Result page shows the palette (name, hex, coverage, cell share), the pattern grid, the reduced photo, and download buttons.
+- Result page shows the palette (name, hex, coverage, cell share), the pattern grid, the reduced photo, and download buttons. The top **Save BMP** button downloads the reduced photo as an uncompressed `.bmp` file.
 - Mobile friendly; Bootstrap CSS is vendored in `static/` so it works offline.
 - Nothing is persisted: no uploaded photo and no generated image is written to disk or kept in server memory. The result HTML embeds both language variants as base64 data URIs, so language switching works without a server round-trip. Responses send `Cache-Control: no-store`.
 - Default port is 5050. Set `HOST` / `PORT` to change:

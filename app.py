@@ -57,6 +57,7 @@ STRINGS = {
         "submitting": "İşleniyor...",
         "result_title": "Sonuç",
         "new_image": "Yeni fotoğraf",
+        "save_bmp": "BMP indir",
         "palette": "Palet",
         "colors_word": "renk",
         "download_png": "PNG indir",
@@ -94,6 +95,7 @@ STRINGS = {
         "submitting": "Processing...",
         "result_title": "Result",
         "new_image": "New image",
+        "save_bmp": "Save BMP",
         "palette": "Palette",
         "colors_word": "colors",
         "download_png": "Download PNG",
@@ -128,8 +130,14 @@ def png_bytes(img: Image.Image) -> bytes:
     return buf.getvalue()
 
 
-def data_uri(data: bytes) -> str:
-    return "data:image/png;base64," + base64.b64encode(data).decode("ascii")
+def bmp_bytes(img: Image.Image) -> bytes:
+    buf = io.BytesIO()
+    img.save(buf, format="BMP")
+    return buf.getvalue()
+
+
+def data_uri(data: bytes, mime: str = "image/png") -> str:
+    return f"data:{mime};base64," + base64.b64encode(data).decode("ascii")
 
 
 def get_lang() -> str:
@@ -220,7 +228,9 @@ def upload():
             }
             for entry, count in zip(palette, grid["counts"])
         ]
-        reduced_uri = data_uri(png_bytes(reduced_image(reduction)))
+        reduced_img = reduced_image(reduction)
+        reduced_uri = data_uri(png_bytes(reduced_img))
+        bmp_uri = data_uri(bmp_bytes(reduced_img), "image/bmp")
         views = {}
         for code in SUPPORTED_LANGS:
             code_t = STRINGS[code]
@@ -252,7 +262,7 @@ def upload():
     except Exception as exc:
         return fail(t["err_process"].format(error=exc))
 
-    return render_template("result.html", lang=lang, views=views)
+    return render_template("result.html", lang=lang, views=views, bmp_uri=bmp_uri)
 
 
 @app.after_request
